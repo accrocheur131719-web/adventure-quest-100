@@ -98,7 +98,7 @@ function frame(c){
  <span class="hint">↻　思い出の面へ</span></span>
  <span aria-hidden="${!back}" class="battle reverse ${ok?'foil':''}" style="--tone:${tone}">
   <span class="memoryTop"><img loading="lazy" src="${art(id)}" alt=""><span>No.${num(id)}<br>${c.n}</span></span>
- <span class="snapshot"><img class="snap" hidden alt="" data-key="${p}-${id}"><span>ここに写真をはろう</span></span>
+ <span class="snapshot"><span class="snap" data-key="${p}-${id}"></span><span>ここに写真をはろう</span></span>
  <span class="entry">${esc(note.date)||'　　年　　 月　　 日'}</span>
  <span class="entry">ばしょ　${esc(note.place)}</span>
  <span class="feeling">どんな気もちだった？</span><span class="words">${esc(note.memo)}</span>
@@ -118,7 +118,7 @@ function flip(el,id){
 function memories(root){
  root.querySelectorAll('.snap').forEach(img=>{
   if(!done(Number(img.dataset.key.split('-')[1])))return
-  photo(img.dataset.key).then(blob=>display(img,blob)).catch(()=>{})
+  photo(img.dataset.key).then(blob=>{if(blob&&img.isConnected){const tag=new Image();tag.alt="";img.parentElement.replaceChildren(tag);display(tag,blob)}}).catch(()=>{})
  })
 }
 function detail(id){
