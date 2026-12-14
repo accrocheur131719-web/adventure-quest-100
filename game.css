@@ -77,3 +77,37 @@ label{display:block;font-weight:800;margin:12px 0}input,textarea{display:block;b
 @media(max-width:720px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.dex{grid-template-columns:repeat(4,minmax(0,1fr))}.bar,main{padding:12px}#players button{padding:5px 9px;font-size:14px}#icon{display:none}nav button{flex:1;flex-direction:column;padding:3px 0;font-size:12px;gap:0}nav .pet{width:31px}.split{display:block}.cover{max-height:32vh;object-fit:contain;background:var(--ink)}.info{padding:12px}.info .pet{width:100px}select{margin:0}.chips button,select{font-size:13px;padding:6px 10px}}
 @media(max-width:535px){.bar{flex-wrap:wrap;justify-content:center;gap:7px;padding:9px}h1{font-size:19px}#players{padding:2px}#players button{min-height:37px;padding:4px 15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 9px}.dex{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{font-size:12px}.face strong{font-size:14px}#hero{font-size:13px;min-height:148px;background-position:65% center;padding:13px}#hero .pet{width:28%;right:3%}h2{font-size:18px}.panel{padding:12px}.num{font-size:11px}.primary,.secondary{padding:8px}.info h3{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* Quest cards */
+.grid:has(> .card){grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 16px}
+.card,.card.done,.face{background:none;border:0;box-shadow:none;padding:0;overflow:visible}
+.card{min-width:0;filter:drop-shadow(0 4px 0 #172c48) drop-shadow(0 5px 5px #182a4433)}
+.face{display:flex;flex:1;text-align:left}
+.battle{position:relative;isolation:isolate;display:flex;flex-direction:column;width:100%;height:100%;padding:8px;border-radius:16px;border:2px solid #38291f;background:linear-gradient(125deg,#fffad5 0%,#f5bd47 13%,#fff8ad 25%,#a6681a 51%,#ffe795 70%,#fffcdd 81%,#cc8123);box-shadow:inset 0 0 0 2px #fff6ad,inset 0 0 0 4px #9b621b}
+.battle:before{content:"";position:absolute;inset:6px;background:linear-gradient(145deg,#ffffff32,transparent 40%,#0003),var(--tone);border:1px solid #5a3818;border-radius:10px;z-index:-1}
+.crest,.move,.mark,.questName{display:flex;align-items:center;font-weight:950}
+.crest{color:#fffdf2;gap:6px;font-size:14px;padding:0 6px;height:33px;text-shadow:1px 1px 2px #061733}
+.crest b{margin-left:auto;font:bold 12px Arial;color:#fff0a8}
+.crest em{font:bold italic 23px Arial;color:white;letter-spacing:-1px}
+.crest i,.move i{display:inline-block;flex:none;width:19px;height:19px;border-radius:50%;border:2px solid #ffdf82;box-shadow:0 0 0 1px #512e16,0 2px 2px #18233766;background:radial-gradient(circle at 30% 23%,white 0 7%,transparent 20%),linear-gradient(135deg,#fff7,var(--tone) 60%,#071428),var(--tone)}
+.scene{display:block;margin:0 3px;position:relative;box-shadow:0 0 0 2px #382515;border:3px ridge #ffe584;background:var(--tone)}
+.battle .scene img{aspect-ratio:1.22;object-fit:cover;display:block;width:100%}
+.serial{position:absolute;bottom:0;left:0;color:white;background:#0e2144dd;font:bold 11px Arial;letter-spacing:.07em;padding:3px 7px;border-top-right-radius:9px}
+.card .heart{top:49px;right:17px;height:42px;width:42px;background:#fffceeff;border:2px solid #543c24;box-shadow:0 1px 3px #10162999}
+.card .heart[aria-pressed=true]{background:#c7214e}
+.portrait{position:absolute;width:32%;right:0;bottom:0;background:radial-gradient(closest-side,#ffffeefa,#ffffeea0 80%,transparent);filter:drop-shadow(0 1px 2px #fff)}
+.questName{justify-content:center;text-align:center;font-size:16px;padding:5px 4px;color:white;line-height:1.3;min-height:3.3em;text-shadow:0 2px 2px #111b}
+.skill{display:block;flex:1;padding:9px 10px;margin:0 3px;background:linear-gradient(115deg,#ffefc6,#fffdf0 45%,#f6e1ab);color:#292334;border:2px ridge #ffe4a0;border-radius:4px;box-shadow:0 0 0 1px #53352a}
+.move{gap:7px;font-size:16px;line-height:1.3;color:var(--tone);border-bottom:1px solid #8c693b7a;padding-bottom:6px;margin-bottom:5px}
+.move:after{content:"必殺技";font-size:10px;white-space:nowrap;color:#fff;margin-left:auto;border-radius:4px;padding:3px 4px;background:var(--tone)}
+.effect{display:block;font-size:14px;line-height:1.55;font-weight:600;text-align:left;line-break:strict}
+.mark{justify-content:center;padding:6px 1px 2px;color:#fff4bf;letter-spacing:.05em;font-size:11px}
+.foil:after{position:absolute;content:"";pointer-events:none;inset:0;border-radius:inherit;background:linear-gradient(117deg,transparent 12%,#72fff92b 23%,#ffe7aa40 32%,transparent 43%,#fb8aff21 70%,#80ecff33 85%,transparent);mix-blend-mode:screen}
+.foil .mark{color:white;text-shadow:0 0 6px #ffdb4c}
+.showcard{padding:16px;background:radial-gradient(#426180,#0f2645)}
+.showcard .battle{height:auto}.showcard .move,.showcard .questName{font-size:19px}.showcard .effect{font-size:16px}
+.showcard .scene img{aspect-ratio:1}
+@media(max-width:990px){.grid:has(> .card){grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px}}
+@media(max-width:720px){.grid:has(> .card){grid-template-columns:repeat(2,minmax(0,1fr))}.showcard .battle{max-width:340px;margin:auto}.showcard .scene img{aspect-ratio:1.25}.showcard .questName{min-height:2em}.showcard .effect{font-size:15px}.info .pet{width:75px}.showcard{padding:10px}}
+@media(max-width:535px){.grid:has(> .card){gap:14px 7px}.card .battle{padding:6px}.card .move:after{display:none}.card .move,.card .questName{font-size:14px}.card .move i{width:13px;height:13px}.card .skill{padding:6px 5px}.card .effect{font-size:12px}.card .crest{font-size:12px;gap:4px;height:29px}.card .crest i{width:14px;height:14px}.card .crest em{font-size:17px}.card .heart{top:41px;right:11px;width:38px;height:38px}.mark{font-size:9px;letter-spacing:0}.card .scene img{aspect-ratio:1}}
+@media(max-width:359px){.grid:has(> .card){grid-template-columns:1fr}.card .effect{font-size:15px}}
