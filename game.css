@@ -170,3 +170,13 @@ label{display:block;font-weight:800;margin:12px 0}input,textarea{display:block;b
 @keyframes appear{from{transform:scale(.6);filter:brightness(2)}to{transform:none;filter:none}}
 @media(max-width:690px){.bar{flex-wrap:wrap}.navTools{justify-content:space-between;width:100%}.navTools #players{width:auto;max-width:calc(100% - 66px)}#settings{padding-inline:10px}#hero .pet{width:min(26%,140px)}}
 @media(prefers-reduced-motion:reduce){.pickResult,.reveal>.pet,.journey #hero .pet{animation:none}}
+
+/* Actions visible only on the memory side; separate from the flip button. */
+.backActions{display:none}
+.face[aria-pressed="true"]+.backActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;background:#fff9e8;border:1px solid #c7a75e;border-radius:10px;padding:4px;margin:4px 4px 0}
+.backActions button{min-height:44px;line-height:1.2;font-size:.88rem;white-space:normal;border:1px solid #8b661d;border-radius:7px;background:#fff0b5;color:#382b14;padding:5px 1px}
+.backActions button+button{background:#fffdf5}
+.showcard .backActions{max-width:340px;margin-inline:auto}
+.memorySubtitle{font-weight:650}
+#memory input,#memory textarea{font-size:16px}
+.words{white-space:pre-wrap}

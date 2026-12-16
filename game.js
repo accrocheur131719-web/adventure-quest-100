@@ -106,7 +106,10 @@ function frame(c){
  <span class="entry">ばしょ　${esc(note.place)}</span>
  <span class="feeling">どんな気もちだった？</span><span class="words">${esc(note.memo)}</span>
  <span class="hint">↻　表にもどる</span></span>
- </span></button>`
+ </span></button>
+ <div class="backActions" role="group" aria-label="${c.n}の思い出">
+ <button type="button" onclick="edit(${id},'photo')">写真をえらぶ</button>
+ <button type="button" onclick="edit(${id},'memo')">メモを書く</button></div>`
 }
 const turned=new Set()
 function flip(el,id){
@@ -120,8 +123,8 @@ function flip(el,id){
 }
 function memories(root){
  root.querySelectorAll('.snap').forEach(img=>{
-  if(!done(Number(img.dataset.key.split('-')[1])))return
-  photo(img.dataset.key).then(blob=>{if(blob&&img.isConnected){const tag=new Image();tag.alt="";img.parentElement.replaceChildren(tag);display(tag,blob)}}).catch(()=>{})
+  const id=Number(img.dataset.key.split('-')[1]);if(!done(id)&&!me().notes?.[id])return
+  photo(img.dataset.key).then(blob=>{if(blob&&img.isConnected){const tag=new Image();tag.alt="思い出の写真";img.parentElement.replaceChildren(tag);display(tag,blob)}}).catch(()=>{})
  })
 }
 function detail(id){
@@ -270,10 +273,10 @@ function display(img,blob){
  img.onload=img.onerror=()=>URL.revokeObjectURL(url)
  img.src=url;img.hidden=false
 }
-function edit(id){
- const note=me().notes?.[id]||{},key=p+'-'+id
- show(`<form id="memory" class="panel"><h3>${all[id-1].n}</h3>
- <img class="photo" id="preview" alt="" hidden>
+function edit(id,focus){
+ const owner=p,note=me().notes?.[id]||{},key=owner+'-'+id
+ show(`<form id="memory" class="panel"><h3>思い出を残す</h3><p class="memorySubtitle">${all[id-1].n} · ${esc(playerName(owner))}</p>
+ <img class="photo" id="preview" alt="選んだ思い出の写真" hidden>
  <label>体験した日<input type="date" id="day" max="${today()}" value="${esc(note.date||'')}"></label>
  <label>ばしょ<input id="place" maxlength="40" value="${esc(note.place)}"></label><label>どんな気もちだった？<textarea maxlength="350" id="memo" rows="3" placeholder="なにがいちばん楽しかった？">${esc(note.memo)}</textarea></label>
  <label>写真を1枚えらぶ<input type="file" id="file" accept="image/*"></label>
@@ -284,27 +287,41 @@ function edit(id){
  let del=false
  photo(key).then(blob=>{if(blob&&!del&&!file.files.length){display(img,blob);remove.hidden=false}}).catch(()=>{})
  file.onchange=()=>{if(file.files.length){del=false;display(img,file.files[0]);remove.hidden=false}}
- remove.onclick=()=>{del=true;file.value='';img.removeAttribute('src');remove.hidden=true}
+ remove.onclick=()=>{del=true;file.value='';img.removeAttribute('src');img.hidden=true;remove.hidden=true}
  form.onsubmit=async e=>{
   e.preventDefault()
-  const owner=p,data={date:$('day').value,place:$('place').value,memo:$('memo').value},selected=file.files[0]
-  form.querySelectorAll('button').forEach(el=>el.disabled=true)
+  if(blocked){alert('保存できません。元の思い出を守るため変更を中止しました。');return}
+  const data={...note,date:$('day').value,place:$('place').value,memo:$('memo').value},selected=file.files[0]
+  const controls=[...form.elements];controls.forEach(el=>el.disabled=true)
+  let changed=false,before
   try{
-   if(selected||del)await photo(key,del?null:await thumbnail(selected))
-   if(save(()=>{(s[owner].notes??={})[id]=data})){
+   if(selected||del){
+    const next=del?null:await thumbnail(selected)
+    before=await photo(key)
+    await photo(key,next);changed=true
+    data.hasPhoto=Boolean(next)
+   }
+   if(save(()=>{
+    if(!doneFor(owner,id)&&!data.date&&!data.place&&!data.memo.trim()&&data.hasPhoto===false){if(s[owner].notes)delete s[owner].notes[id]}
+    else if(doneFor(owner,id)||data.date||data.place||data.memo.trim()||data.hasPhoto||Object.hasOwn(s[owner].notes||{},id)){(s[owner].notes??={})[id]=data}
+   })){
     if(form.isConnected)box.close()
     render()
-   }
+   }else if(changed)await photo(key,before||null)
   }catch{alert('写真を保存できませんでした。別の写真か、写真なしで試してね。')}
-  finally{form.querySelectorAll('button').forEach(el=>el.disabled=false)}
+  finally{controls.forEach(el=>el.disabled=false)}
  }
+ if(focus==='photo')file.click()
+ if(focus==='memo')$('memo').focus()
 }
+function doneFor(owner,id){return s[owner].done.includes(id)}
 function journal(){
- const ids=me().done.slice().reverse().sort((a,b)=>(me().notes?.[b]?.date||'').localeCompare(me().notes?.[a]?.date||''))
+ const saved=Object.keys(me().notes||{}).map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=all.length)
+ const ids=[...new Set([...me().done,...saved])].reverse().sort((a,b)=>(me().notes?.[b]?.date||'').localeCompare(me().notes?.[a]?.date||''))
  list.innerHTML=`<h2>冒険の思い出　${ids.length}件</h2><div class="panel">${ids.map(id=>{
   const note=me().notes?.[id]||{}
   return `<button class="row" onclick="edit(${id})"><img id="pic${id}" loading="lazy" src="${art(id)}" alt=""><span><small>${esc(note.date)||'日付を入れる'}　◆ ${names[id-1]}</small>${all[id-1].n}<br>${esc(note.memo)||'写真・ひとことを書く'}</span></button>`
- }).join('')||'冒険をクリアしたら、ここに思い出を残せるよ。'}</div>`
+ }).join('')||'カードを裏返して、写真やメモを残してみよう。'}</div>`
  ids.forEach(id=>{const img=$('pic'+id);photo(p+'-'+id).then(b=>display(img,b)).catch(()=>{})})
 }
 $('icon').innerHTML=pet(121)
