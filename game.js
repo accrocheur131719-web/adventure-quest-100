@@ -30,8 +30,11 @@ const names=`ユメバク ツリフィン ヤマコロ ホシルナ カワッポ
 ツインハート ヒノライオ ツキオウ ニジノリュウ アカツキ`.trim().split(/\s+/)
 const types='森 風 ものづくり グルメ 旅 ふしぎ 芸術 まち 遊び 夢'.split(' ')
 const box=$('box'), hero=$('hero'),list=$('list'),tools=$('tools')
+const defaultNames=['上の子','下の子']
+const playerName=i=>s[i]?.profile?.nickname||defaultNames[i]
 const me=()=>s[p], done=id=>me().done.includes(id), wish=id=>me().wish.includes(id)
 const both=id=>s.every(x=>x.done.includes(id)), common=id=>s.every(x=>x.wish.includes(id))
+const either=id=>s.some(x=>x.wish.includes(id))
 const num=id=>String(id).padStart(3,'0')
 const today=()=>{const d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -73,7 +76,7 @@ function clearQuest(id){
  if(!save(()=>{turned.delete(id);me().done.push(id);(me().notes??={})[id]={...me().notes?.[id],date:me().notes?.[id]?.date||today()}}))return
  render()
  const g=growth(),bonus=g.extras.filter(v=>!old.extras.includes(v))
- show(`<div class="prize"><strong>QUEST CLEAR!</strong>${pet(id)}<h3>${names[id-1]} が仲間になった！</h3>
+ show(`<div class="prize reveal"><strong>QUEST CLEAR!</strong>${pet(id)}<h3>${names[id-1]} が仲間になった！</h3>
  <p>${all[id-1].n}</p>${g.dragon!==old.dragon?`<p>ドラゴンが成長！　${names[g.dragon-1]}</p>`:''}
  ${bonus.map(v=>`<p>★ ${names[v-1]} も仲間に！</p>`).join('')}
  ${g.n===100?'<h3>100の冒険、全クリア！</h3>':''}
@@ -133,33 +136,63 @@ function detail(id){
 }
 function card(c){
  const id=c.id,ok=done(id),w=wish(id)
- if(page===1)return `<button class="tile" onclick="detail(${id})"><small>No.${num(id)}</small>${pet(id,!ok)}${ok?names[id-1]:'？？？'}</button>`
+ if(page===1)return `<button class="tile ${ok?'discovered':'undiscovered'}" onclick="detail(${id})"><small>No.${num(id)}</small>${pet(id,!ok)}<b>${ok?names[id-1]:'？？？'}</b>${ok?'':`<span class="dexHint">ヒント：${c.n}</span>`}</button>`
  return `<article data-quest="${id}" class="card ${ok?'done':''}">${frame(c)}
  <button class="openQuest" onclick="detail(${id})">${ok?'思い出・詳細':'くわしく見る・記録'}　›</button>
  <button class="heart" aria-label="${c.n}をやりたい" aria-pressed="${w}" onclick="toggle(${id})">${w?'♥':'♡'}</button></article>`
 }
 function choose(i){filter=i;render()}
-function pick(){
- let pool=all.filter(c=>!done(c.id)&&(category<0||category===c.k))
- if(!pool.length)return show('<div class="info"><h3>このエリアは全クリア！</h3></div>')
- const draw=()=>{let i=Math.floor(Math.random()*pool.length);return pool.splice(i,1)[0]}
- const cs=Array.from({length:Math.min(3,pool.length)},draw)
- show(`<div class="info"><h3>次はどれにする？</h3>${cs.map(c=>`<button class="row" onclick="detail(${c.id})"><img src="${art(c.id)}" alt="">${c.n}　›</button>`).join('')}<div class="actions">${btn('もう一度えらぶ','pick()')}</div></div>`)
+function questMatch(id, scope=filter){
+ return [()=>true,wish,common,done,either][scope](id)
+}
+function areaMatch(c){return category<0||category===c.k}
+function familyScope(scope){return scope===2||scope===4}
+function pendingQuests(scope){
+ return all.filter(c=>areaMatch(c)&&questMatch(c.id,scope)&&!(familyScope(scope)?both(c.id):done(c.id)))
+}
+function pickOptions(scope=filter, random=Math.random){
+ const family=familyScope(scope)
+ const cards=pendingQuests(scope)
+ const tiers=family
+  ? [cards.filter(c=>common(c.id)),cards.filter(c=>!common(c.id))]
+  : [cards.filter(c=>common(c.id)),cards.filter(c=>wish(c.id)&&!common(c.id)),cards.filter(c=>!wish(c.id))]
+ return tiers.flatMap(pool=>{
+  const chosen=[]
+  while(pool.length&&chosen.length<3)chosen.push(pool.splice(Math.floor(random()*pool.length),1)[0])
+  return chosen
+ }).slice(0,3)
+}
+function openPick(id,scope){
+ if(familyScope(scope)&&done(id)&&!both(id)){p=1-p;turned.clear();render()}
+ detail(id)
+}
+const questLabels=['すべて','やりたい','ふたり共通','クリア','どちらかがやりたい']
+function pick(scope=filter){
+ if(scope===3)return
+ const cs=pickOptions(scope)
+ const label=questLabels[scope]
+ const area=category<0?'全エリア':groups[category][0]
+ const heading='<h3>次はどれにする？</h3><p>'+label+' ・ '+area+'</p>'
+ if(!cs.length){
+  const alternative=scope!==0&&pickOptions(0).length?btn('このエリアの全クエストから選ぶ','pick(0)'):''
+  return show('<div class="info">'+heading+'<p>この条件で、まだできる冒険はないよ。</p><div class="actions">'+alternative+button('一覧に戻る','box.close()')+'</div></div>')
+ }
+ show('<div class="info">'+heading+cs.map(c=>'<button class="row pickResult" onclick="openPick('+c.id+','+scope+')"><img src="'+art(c.id)+'" alt="">'+c.n+(common(c.id)?' ♥':'')+(familyScope(scope)&&done(c.id)?'（'+esc(playerName(1-p))+'）':'')+'　›</button>').join('')+'<div class="actions">'+(pendingQuests(scope).length>3?btn('もう一度えらぶ','pick('+scope+')'):'')+button('一覧に戻る','box.close()')+'</div></div>')
 }
 function quests(){
- const labels=page?['すべて','仲間','未発見']:['すべて','やりたい','ふたり共通','クリア']
+ const labels=page?['すべて','仲間','未発見']:questLabels
  tools.innerHTML=`<div class="chips">${labels.map((v,i)=>button(v,'choose('+i+')',filter===i?'on':'')).join('')}
- ${page?'':button('おまかせ３つ','pick()','')}<select aria-label="エリア" onchange="category=Number(this.value);render()"><option value="-1">全エリア</option>
+ <select aria-label="エリア" onchange="category=Number(this.value);render()"><option value="-1">全エリア</option>
  ${groups.map((g,k)=>`<option value="${k}" ${category===k?'selected':''}>${g[0]}</option>`).join('')}</select></div>`
- const match=(page?[()=>true,done,id=>!done(id)]:[()=>true,wish,common,done])[filter]
+ const match=page?[()=>true,done,id=>!done(id)][filter]:id=>questMatch(id)
  list.innerHTML=groups.map((g,k)=>{
   const cs=all.filter(c=>c.k===k&&match(c.id)&&(category===-1||category===k))
   return cs.length?`<h2><small>AREA ${String(k+1).padStart(2,'0')}</small>${g[0]} <small>${cs.filter(c=>done(c.id)).length} / ${cs.length}</small></h2><div class="grid ${page?'dex':''}">${cs.map(card).join('')}</div>`:''
- }).join('')||`<div class="panel">${!page&&filter===1?'カードのハートを押して、やりたい冒険を集めよう。':!page&&filter===2?'ふたりが同じカードのハートを押すと、ここに並ぶよ。':'ここに並ぶ冒険はまだないよ。'}<div class="actions">${btn('冒険をえらぶ','go(0)')}</div></div>`
+ }).join('')||`<div class="panel">${!page&&filter===1?'カードのハートを押して、やりたい冒険を集めよう。':!page&&filter===2?'ふたりが同じカードのハートを押すと、ここに並ぶよ。':!page&&filter===4?'どちらかがハートを押すと、ここに並ぶよ。':'ここに並ぶ冒険はまだないよ。'}<div class="actions">${btn('冒険をえらぶ','go(0)')}</div></div>`
  if(!page)list.innerHTML+=`<div class="actions">${button('ふたりのリストをコピー','copyList()')}</div>`
 }
 async function copyList(){
- const text=[...s.map((x,i)=>(i?'下の子':'上の子')+'：'+all.filter(c=>x.wish.includes(c.id)).map(c=>c.id+' '+c.n).join('、')),'共通：'+all.filter(c=>common(c.id)).map(c=>c.n).join('、')].join('\n')
+ const text=[...s.map((x,i)=>playerName(i)+'：'+all.filter(c=>x.wish.includes(c.id)).map(c=>c.id+' '+c.n).join('、')),'共通：'+all.filter(c=>common(c.id)).map(c=>c.n).join('、')].join('\n')
  try{await navigator.clipboard.writeText(text);alert('コピーしました')}catch{prompt('選択結果をコピーしてください',text)}
 }
 function growthPage(g){
@@ -173,10 +206,28 @@ function growthPage(g){
  <div class="grid">${rewards.map((id,i)=>{const ok=g.extras.includes(id);return `<button class="tile" ${ok?`onclick="setBuddy(${id})"`:'disabled'}>${pet(id,!ok)}${ok?names[id-1]:'？？？'}<small>${rules[i]}</small>${ok?'相棒にする':''}</button>`}).join('')}</div>
  ${g.n===100?'<div class="prize">'+pet(120)+'<h3>100の冒険をこえたきみへ</h3>仲間たちと歩いた道は、きみだけの物語。次は、自分で冒険を考えてみよう！</div>':''}`
 }
+function settings(){
+ const fields=s.map((x,i)=>`<fieldset><legend>${defaultNames[i]}</legend>
+ <label>呼び名（任意）<input name="nickname${i}" maxlength="16" value="${esc(x.profile?.nickname)}" placeholder="${defaultNames[i]}" autocomplete="off"></label>
+ <label>年齢（任意）<input name="age${i}" type="number" inputmode="numeric" min="0" max="120" step="1" value="${esc(x.profile?.age)}"></label></fieldset>`).join('')
+ show(`<form id="profileForm" class="panel"><h3>ふたりのプロフィール</h3><p>ニックネームだけでもOK。空欄で保存すると登録を外せます。カードや思い出は消えません。</p>${fields}<p><small>このブラウザだけに保存します。外部に送信しません。</small></p><div class="actions"><button class="primary" type="submit">保存する</button><button type="button" class="secondary" onclick="box.close()">戻る</button></div></form>`)
+ const form=$('profileForm');
+ form.onsubmit=e=>{
+  e.preventDefault();if(!form.reportValidity())return;
+  const profiles=s.map((_,i)=>{
+   const nickname=form.elements['nickname'+i].value.trim().slice(0,16)
+   const raw=form.elements['age'+i].value
+   return {...(nickname?{nickname}:{}),...(raw!==''?{age:Number(raw)}:{})}
+  })
+  if(save(()=>s.forEach((x,i)=>{if(Object.keys(profiles[i]).length)x.profile=profiles[i];else delete x.profile}))){box.close();render()}
+ }
+}
 function render(){
  const g=growth()
- $('players').innerHTML=['上の子','下の子'].map((v,i)=>button(v,'player('+i+')',p===i?'on':'')).join('')
- hero.innerHTML=`<div><small>${p?'下の子':'上の子'}の相棒　◆　${names[g.buddy-1]}　›</small><b>なかま図鑑　${g.n} / 100</b><span class="track"><i style="width:${g.n}%"></i></span>${g.next?'あと '+(g.next-g.n)+' つで'+(g.n?'進化！':'タマゴがかえる！'):'伝説の仲間 '+g.extras.length+' / 15'}　♥ ${me().wish.length}</div>${pet(g.buddy)}`
+ $('players').innerHTML=defaultNames.map((_,i)=>`<button onclick="player(${i})" aria-pressed="${p===i}" class="${p===i?'on':''}">${esc(playerName(i))}</button>`).join('')
+ $('journeyAction').innerHTML=page===0&&filter!==3?`<button type="button" class="compass" onclick="pick()"><span aria-hidden="true">🧭</span>次の冒険をえらぶ</button><small>${questLabels[filter]} · ${category<0?'全エリア':groups[category][0]}</small>`:''
+ $('journeyAction').hidden=page!==0||filter===3
+ hero.innerHTML=`<div><small>${esc(playerName(p))}の相棒　◆　${names[g.buddy-1]}　›</small><b>なかま図鑑　${g.n} / 100</b><span class="track"><i style="width:${g.n}%"></i></span>${g.next?'あと '+(g.next-g.n)+' つで'+(g.n?'進化！':'タマゴがかえる！'):'伝説の仲間 '+g.extras.length+' / 15'}　♥ ${me().wish.length}</div>${pet(g.buddy)}`
  document.querySelector('nav').innerHTML=['クエスト','なかま図鑑','成長・伝説','思い出'].map((v,i)=>button(pet([121,122,124,123][i])+v,'go('+i+')',page===i?'on':'')).join('')
  tools.innerHTML=''
  if(page<2)quests()

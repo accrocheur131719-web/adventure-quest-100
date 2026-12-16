@@ -4,16 +4,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102953">
 <title>ぼくらの冒険クエスト100</title>
-<link rel="stylesheet" href="game.css?v=flip2">
+<link rel="stylesheet" href="game.css?v=journey3">
 <header><div class="bar">
 <h1><span id="icon"></span>ぼくらの冒険クエスト<span>100</span></h1>
-<div id="players"></div></div></header>
+<div class="navTools"><div id="players"></div><button id="settings" type="button" onclick="settings()">設定</button></div></div></header>
 <main>
-<button id="hero" onclick="go(2)"></button>
+<div class="journey"><button id="hero" onclick="go(2)"></button><div id="journeyAction"></div></div>
 <div id="tools"></div>
 <div id="list"></div>
 <footer>水辺・火・雪・乗り物などは大人といっしょに。施設の年齢・身長制限を確認してね。<br>記録と写真はこのブラウザだけに保存されます。サイトデータを消すと記録も消えます。</footer>
 </main>
 <nav></nav>
 <dialog id="box" aria-label="冒険の詳細"><button class="close" aria-label="閉じる" onclick="box.close()">×</button><div id="inside"></div></dialog>
-<script src="game.js?v=flip2"></script></html>
+<script src="game.js?v=journey3"></script></html>
