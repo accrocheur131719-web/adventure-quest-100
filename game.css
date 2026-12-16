@@ -180,3 +180,10 @@ label{display:block;font-weight:800;margin:12px 0}input,textarea{display:block;b
 .memorySubtitle{font-weight:650}
 #memory input,#memory textarea{font-size:16px}
 .words{white-space:pre-wrap}
+
+#memory .choosePhoto{margin:13px 0 5px;padding:10px;border:1px solid #b99756;border-radius:10px;background:#fff4cc}
+#memory input[type=file]{display:block;max-width:100%;min-height:44px;margin-top:5px}
+#memory .photoStatus{margin:.6em 0;line-height:1.45;min-height:1.5em;font-size:.95rem}
+#memory .photoStatus[data-kind=error]{color:#9a241b;font-weight:700}
+#memory .photoStatus[data-kind=ok]{color:#12513a;font-weight:700}
+#memory [hidden]{display:none}

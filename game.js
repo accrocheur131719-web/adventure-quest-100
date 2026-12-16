@@ -124,7 +124,13 @@ function flip(el,id){
 function memories(root){
  root.querySelectorAll('.snap').forEach(img=>{
   const id=Number(img.dataset.key.split('-')[1]);if(!done(id)&&!me().notes?.[id])return
-  photo(img.dataset.key).then(blob=>{if(blob&&img.isConnected){const tag=new Image();tag.alt="思い出の写真";img.parentElement.replaceChildren(tag);display(tag,blob)}}).catch(()=>{})
+  photo(img.dataset.key).then(async blob=>{
+   if(!blob||!img.isConnected)return
+   const source=await photoURL(blob)
+   if(!img.isConnected)return
+   const tag=await loadImage(source);tag.alt='思い出の写真'
+   if(img.isConnected)img.parentElement.replaceChildren(tag)
+  }).catch(()=>{if(img.isConnected)img.nextElementSibling.textContent='写真を表示できません'})
  })
 }
 function detail(id){
@@ -240,79 +246,150 @@ function render(){
 
 
 // Only local photo blobs are stored in IndexedDB.
-let database
+let photoDB
+function openPhotoDB(){
+ if(!photoDB)photoDB=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('quest100-photos',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('photos')
+  req.onsuccess=()=>{req.result.onversionchange=()=>{req.result.close();photoDB=null};resolve(req.result)}
+  req.onerror=()=>reject(req.error)
+ }).catch(err=>{photoDB=null;throw err})
+ return photoDB
+}
 async function photo(key,value){
- if(!database)database=await new Promise((resolve,reject)=>{
-  const r=indexedDB.open('quest100-photos',1)
-  r.onupgradeneeded=()=>r.result.createObjectStore('photos')
-  r.onsuccess=()=>resolve(r.result)
-  r.onerror=()=>reject(r.error)
- })
+ const db=await openPhotoDB()
  return new Promise((resolve,reject)=>{
-  const tx=database.transaction('photos',value===undefined?'readonly':'readwrite'),store=tx.objectStore('photos')
+  const tx=db.transaction('photos',value===undefined?'readonly':'readwrite'),store=tx.objectStore('photos')
   const req=value===undefined?store.get(key):value===null?store.delete(key):store.put(value,key)
-  tx.oncomplete=()=>resolve(req.result)
-  tx.onabort=()=>reject(tx.error)
+  tx.oncomplete=()=>{
+   const result=req.result
+   if(value===undefined&&result?.format==='photo-bytes-v1'&&result.bytes instanceof ArrayBuffer){
+    resolve(new Blob([result.bytes],{type:result.type||'image/jpeg'}))
+   }else resolve(result)
+  }
+  tx.onabort=()=>reject(tx.error||req.error||new Error('STORAGE'))
+ })
+}
+async function persistPhoto(key,blob){
+ if(blob===null)return photo(key,null)
+ try{await photo(key,blob)}catch(err){
+  if(err?.name==='QuotaExceededError')throw err
+  // Some WebKit environments cannot persist a Blob directly.
+  await photo(key,{format:'photo-bytes-v1',bytes:await blob.arrayBuffer(),type:blob.type})
+ }
+}
+function photoURL(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader()
+  reader.onload=()=>resolve(reader.result)
+  reader.onerror=reader.onabort=()=>reject(new Error('READ'))
+  reader.readAsDataURL(file)
+ })
+}
+function loadImage(src){
+ return new Promise((resolve,reject)=>{
+  const image=new Image()
+  image.onload=()=>image.naturalWidth&&image.naturalHeight?resolve(image):reject(new Error('FORMAT'))
+  image.onerror=()=>reject(new Error('FORMAT'))
+  image.src=src
  })
 }
 async function thumbnail(file){
- const img=new Image(),url=URL.createObjectURL(file)
+ if(!file.size)throw new Error('READ')
+ if(file.size>30*1024*1024)throw new Error('LARGE')
+ const objectURL=URL.createObjectURL(file)
  try{
-  img.src=url;await img.decode()
+  const img=await loadImage(objectURL).catch(async()=>loadImage(await photoURL(file)))
   const canvas=document.createElement('canvas'),scale=Math.min(1,1440/Math.max(img.naturalWidth,img.naturalHeight))
-  canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale)
-  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.83))
-  if(!blob)throw Error()
-  return blob
- }finally{URL.revokeObjectURL(url)}
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale))
+  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('ENCODE')
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)
+  ctx.drawImage(img,0,0,canvas.width,canvas.height)
+  let blob
+  try{blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.83))}catch{}
+  if(blob?.size)return blob
+  const encoded=canvas.toDataURL('image/jpeg',.83).split(',')[1]
+  if(!encoded)throw new Error('ENCODE')
+  return new Blob([Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))],{type:'image/jpeg'})
+ }finally{URL.revokeObjectURL(objectURL)}
 }
-function display(img,blob){
- if(!blob||!img.isConnected)return
- const url=URL.createObjectURL(blob)
- img.onload=img.onerror=()=>URL.revokeObjectURL(url)
- img.src=url;img.hidden=false
+async function display(img,blob){
+ if(!blob||!img?.isConnected)return
+ const url=await photoURL(blob)
+ if(img.isConnected){img.src=url;img.hidden=false}
 }
 function edit(id,focus){
- const owner=p,note=me().notes?.[id]||{},key=owner+'-'+id
+ const owner=p,key=owner+'-'+id;let note=s[owner].notes?.[id]||{}
  show(`<form id="memory" class="panel"><h3>思い出を残す</h3><p class="memorySubtitle">${all[id-1].n} · ${esc(playerName(owner))}</p>
  <img class="photo" id="preview" alt="選んだ思い出の写真" hidden>
  <label>体験した日<input type="date" id="day" max="${today()}" value="${esc(note.date||'')}"></label>
  <label>ばしょ<input id="place" maxlength="40" value="${esc(note.place)}"></label><label>どんな気もちだった？<textarea maxlength="350" id="memo" rows="3" placeholder="なにがいちばん楽しかった？">${esc(note.memo)}</textarea></label>
- <label>写真を1枚えらぶ<input type="file" id="file" accept="image/*"></label>
+ <label class="choosePhoto">写真を1枚えらぶ<input type="file" id="file" accept="image/*"></label>
+ <p id="photoStatus" class="photoStatus" role="status" aria-live="polite"></p>
  <small>写真はこの端末のブラウザだけに保存。元の写真も残してね。</small>
  <p><button type="button" id="remove" hidden>写真を外す</button></p>
- <div class="actions"><button class="primary">保存する</button><button type="button" onclick="detail(${id})" class="secondary">戻る</button></div></form>`)
- const form=$('memory'),img=$('preview'),file=$('file'),remove=$('remove')
- let del=false
- photo(key).then(blob=>{if(blob&&!del&&!file.files.length){display(img,blob);remove.hidden=false}}).catch(()=>{})
- file.onchange=()=>{if(file.files.length){del=false;display(img,file.files[0]);remove.hidden=false}}
- remove.onclick=()=>{del=true;file.value='';img.removeAttribute('src');img.hidden=true;remove.hidden=true}
+ <div class="actions"><button class="primary">保存する</button><button type="button" onclick="box.close()" class="secondary">カードにもどる</button></div></form>`)
+ const form=$('memory'),img=$('preview'),file=$('file'),remove=$('remove'),status=$('photoStatus')
+ const say=(text,kind='')=>{status.textContent=text;status.dataset.kind=kind}
+ let del=false,prepared=null,generation=0
+ if(focus==='photo')say('「ファイルを選択」を押して写真を選んでね。')
+ photo(key).then(blob=>{if(blob&&!generation&&!del&&!file.files.length){display(img,blob).catch(()=>{});remove.hidden=false}}).catch(()=>{})
+ file.onchange=()=>{
+  const fileData=file.files[0]
+  if(!fileData)return
+  const token=++generation
+  del=false;remove.hidden=false;say('写真を読み込み中…')
+  const ready=thumbnail(fileData)
+  prepared=ready
+  ready.then(async blob=>{
+   const url=await photoURL(blob)
+   if(token===generation&&img.isConnected){img.src=url;img.hidden=false;say('写真を選択しました。「保存する」を押してね。')}
+  }).catch(err=>{if(token===generation)say(photoProblem(err),'error')})
+ }
+ remove.onclick=()=>{++generation;del=true;prepared=null;file.value='';img.removeAttribute('src');img.hidden=true;remove.hidden=true;say('「保存する」を押すと写真が外れます。')}
  form.onsubmit=async e=>{
   e.preventDefault()
-  if(blocked){alert('保存できません。元の思い出を守るため変更を中止しました。');return}
+  if(blocked){say('このブラウザでは記録を読み書きできません。いつも使っているSafariで開いてみてね。','error');return}
   const data={...note,date:$('day').value,place:$('place').value,memo:$('memo').value},selected=file.files[0]
   const controls=[...form.elements];controls.forEach(el=>el.disabled=true)
-  let changed=false,before
+  let changed=false,before,stage='',savedBlob;const removing=del
+  say(selected?'写真を保存中…':'保存中…')
   try{
    if(selected||del){
-    const next=del?null:await thumbnail(selected)
+    stage='format'
+    const next=removing?null:await (prepared||thumbnail(selected))
+    stage='storage'
     before=await photo(key)
-    await photo(key,next);changed=true
+    await persistPhoto(key,next);changed=true
+    savedBlob=await photo(key)
+    if(next?savedBlob?.size!==next.size:!!savedBlob)throw new Error('READBACK')
     data.hasPhoto=Boolean(next)
    }
    if(save(()=>{
     if(!doneFor(owner,id)&&!data.date&&!data.place&&!data.memo.trim()&&data.hasPhoto===false){if(s[owner].notes)delete s[owner].notes[id]}
     else if(doneFor(owner,id)||data.date||data.place||data.memo.trim()||data.hasPhoto||Object.hasOwn(s[owner].notes||{},id)){(s[owner].notes??={})[id]=data}
    })){
-    if(form.isConnected)box.close()
-    render()
-   }else if(changed)await photo(key,before||null)
-  }catch{alert('写真を保存できませんでした。別の写真か、写真なしで試してね。')}
+    note=s[owner].notes?.[id]||{}
+    ++generation;file.value='';del=false;prepared=null
+    if(savedBlob){display(img,savedBlob).catch(()=>{});remove.hidden=false}
+    if(removing){img.hidden=true;remove.hidden=true}
+    render();say(selected?'写真を保存しました。裏面に表示されます。':removing?'写真を外しました。':'メモを保存しました。','ok')
+   }else{
+    if(changed)await persistPhoto(key,before||null)
+    say('保存できませんでした。ブラウザの設定や端末の空き容量を確認してね。','error')
+   }
+  }catch(err){
+   if(changed){try{await persistPhoto(key,before||null)}catch{}}
+   say(stage==='format'?photoProblem(err):'このブラウザに写真を保存できません。Safariで開いているか、端末の空き容量を確認してね。','error')
+  }
   finally{controls.forEach(el=>el.disabled=false)}
  }
- if(focus==='photo')file.click()
  if(focus==='memo')$('memo').focus()
+}
+function photoProblem(err){
+ if(err?.message==='LARGE')return '写真が大きすぎます。30MB以下の写真を選んでね。'
+ if(err?.message==='READ')return '写真を読み込めませんでした。端末にある別の写真を選んでね。'
+ return 'この写真を開けませんでした。JPEGまたはPNG（スクリーンショットなど）で試してね。'
 }
 function doneFor(owner,id){return s[owner].done.includes(id)}
 function journal(){
