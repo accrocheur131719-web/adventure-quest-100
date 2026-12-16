@@ -65,7 +65,7 @@ function growth(){
 }
 function go(i){if(box.open)box.close();turned.clear();page=i;filter=0;category=-1;render();window.scrollTo(0,0)}
 function player(i){p=i;go(page)}
-function show(html){$('inside').innerHTML=html;if(!box.open)box.showModal();box.scrollTop=0;memories(box)}
+function show(html,kind=''){box.classList.toggle('memoryDialog',kind==='memory');$('inside').innerHTML=html;if(!box.open)box.showModal();box.scrollTop=0;memories(box)}
 function toggle(id){
  if(save(()=>me().wish=wish(id)?me().wish.filter(x=>x!==id):[...me().wish,id])){render();if(box.open)detail(id)}
 }
@@ -320,15 +320,22 @@ async function display(img,blob){
 }
 function edit(id,focus){
  const owner=p,key=owner+'-'+id;let note=s[owner].notes?.[id]||{}
- show(`<form id="memory" class="panel"><h3>思い出を残す</h3><p class="memorySubtitle">${all[id-1].n} · ${esc(playerName(owner))}</p>
- <img class="photo" id="preview" alt="選んだ思い出の写真" hidden>
- <label>体験した日<input type="date" id="day" max="${today()}" value="${esc(note.date||'')}"></label>
- <label>ばしょ<input id="place" maxlength="40" value="${esc(note.place)}"></label><label>どんな気もちだった？<textarea maxlength="350" id="memo" rows="3" placeholder="なにがいちばん楽しかった？">${esc(note.memo)}</textarea></label>
- <label class="choosePhoto">写真を1枚えらぶ<input type="file" id="file" accept="image/*"></label>
- <p id="photoStatus" class="photoStatus" role="status" aria-live="polite"></p>
- <small>写真はこの端末のブラウザだけに保存。元の写真も残してね。</small>
- <p><button type="button" id="remove" hidden>写真を外す</button></p>
- <div class="actions"><button class="primary">保存する</button><button type="button" onclick="box.close()" class="secondary">カードにもどる</button></div></form>`)
+ show(`<form id="memory">
+ <div class="memoryTopBar">
+  <div class="memoryTitleRow"><h3>思い出を残す</h3><button class="primary" type="submit">保存する</button></div>
+  <p id="photoStatus" class="photoStatus" role="status" aria-live="polite"></p>
+ </div>
+ <div id="memoryBody">
+  <p class="memorySubtitle">${all[id-1].n} · ${esc(playerName(owner))}</p>
+  <label class="choosePhoto">写真を1枚えらぶ<input type="file" id="file" accept="image/*"></label>
+  <img class="photo" id="preview" alt="選んだ思い出の写真" hidden>
+  <p><button type="button" id="remove" hidden>写真を外す</button></p>
+  <label>体験した日<input type="date" id="day" max="${today()}" value="${esc(note.date||'')}"></label>
+  <label>ばしょ<input id="place" maxlength="40" value="${esc(note.place)}"></label>
+  <label>どんな気もちだった？<textarea maxlength="350" id="memo" rows="3" placeholder="なにがいちばん楽しかった？">${esc(note.memo)}</textarea></label>
+  <p><small>写真はこの端末のブラウザだけに保存。元の写真も残してね。</small></p>
+  <div class="actions"><button type="button" onclick="box.close()" class="secondary">カードにもどる</button></div>
+ </div></form>`,'memory')
  const form=$('memory'),img=$('preview'),file=$('file'),remove=$('remove'),status=$('photoStatus')
  const say=(text,kind='')=>{status.textContent=text;status.dataset.kind=kind}
  let del=false,prepared=null,generation=0

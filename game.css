@@ -187,3 +187,20 @@ label{display:block;font-weight:800;margin:12px 0}input,textarea{display:block;b
 #memory .photoStatus[data-kind=error]{color:#9a241b;font-weight:700}
 #memory .photoStatus[data-kind=ok]{color:#12513a;font-weight:700}
 #memory [hidden]{display:none}
+
+/* Keep Save outside the scrolling form so it never sits below a photo. */
+#box.memoryDialog[open]{width:min(620px,calc(100vw - 22px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:hidden}
+#box.memoryDialog>.close{top:8px;right:8px}
+#memory{display:flex;flex-direction:column;max-height:min(720px,calc(100vh - 24px));max-height:min(720px,calc(100dvh - 24px));min-width:0;margin:0}
+#memory .memoryTopBar{flex:0 0 auto;min-width:0;background:#fff9e8;border-bottom:1px solid #d5bc7c;padding:8px 10px 5px;z-index:2}
+#memory .memoryTitleRow{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding-right:52px}
+#memory .memoryTitleRow h3{margin:0;font-size:clamp(.95rem,4.3vw,1.2rem);line-height:1.2}
+#memory .memoryTitleRow button{min-height:44px;flex:none;white-space:nowrap}
+#memory .photoStatus{margin:4px 0 0;min-height:0;overflow-wrap:anywhere}
+#memory .photoStatus:empty{display:none}
+#memoryBody{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:10px 14px max(18px,env(safe-area-inset-bottom))}
+#memoryBody .memorySubtitle{margin:0 0 8px}
+#memoryBody .choosePhoto{margin-top:0}
+#memoryBody .photo{max-height:min(148px,34dvh);width:auto;object-fit:contain;margin:8px auto}
+#memoryBody label,#memoryBody input,#memoryBody textarea{min-width:0;max-width:100%}
+#memoryBody input[type=date],#memoryBody input[type=text],#memoryBody textarea{width:100%}
