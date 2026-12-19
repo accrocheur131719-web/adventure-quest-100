@@ -1,0 +1,20 @@
+.themePick{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:0 0 13px;padding:8px 10px;border-radius:14px;background:#ecf2fc;border:1px solid #bbcde4}
+.themePick span{font-size:.82rem;font-weight:800;margin-right:3px}
+.themePick button{min-height:44px;padding:5px 12px;border-radius:9px;border:2px solid #a8bad1;background:white;color:#102953;font-size:.85rem;text-align:center}
+.themePick button b{margin-right:3px}
+.themePick button[aria-pressed=true]{background:#153861;color:#fff;border-color:#153861}
+[data-card-theme] .turner .front .questName{margin:5px 3px 3px;border:1px solid;min-height:3.3em;color:#142747;text-shadow:none;order:-1}
+[data-card-theme] .turner .front .crest{order:-2;line-height:1.1;height:auto;min-height:30px;font-size:.79rem}
+[data-card-theme] .turner .front .mark{margin-top:7px;padding-top:4px}
+[data-card-theme="buddy"] .battle{border-color:#1c5277;border-radius:14px;background:linear-gradient(132deg,#ffe177 3%,#fff2bb 14%,#f9bd26 27%,#a9f5ff 37%,#119bcd 45%,#dafcff 56%,#fff7a6 65%,#edb51a 88%,#a7f1ff)}
+[data-card-theme="buddy"] .front:before{background:radial-gradient(circle at 73% 24%,#62d6ff75,transparent 45%),linear-gradient(135deg,var(--tone),#0c244c 80%);border-color:#58d8ff}
+[data-card-theme="buddy"] .front .questName{background:linear-gradient(#fff9d7,#ffe078);border-color:#fff9c3;clip-path:polygon(6% 0,94% 0,100% 19%,100% 81%,94% 100%,6% 100%,0 81%,0 19%)}
+[data-card-theme="buddy"] .front .crest:before{content:"";width:13px;height:13px;flex:none;background:#ffdb58;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 36%)}
+[data-card-theme="buddy"] .front .scene{border-color:#ffd86d;box-shadow:0 0 0 2px #56cde7}
+[data-card-theme="jump"] .battle{border:3px solid #07368e;border-radius:13px;background:repeating-linear-gradient(90deg,#ffe459 0 15px,#ffb820 15px 18px,#f8d344 18px 22px)}
+[data-card-theme="jump"] .front:before{background:radial-gradient(circle at 72% 28%,#2566cc,#173b8d 60%,#092761);border:2px solid #f0452e;border-radius:7px}
+[data-card-theme="jump"] .front .questName{background:#ffe04f;border-color:#ff8926;border-width:2px;border-radius:6px}
+[data-card-theme="jump"] .front .crest:before{content:"";width:12px;height:14px;flex:none;background:#ff5344;clip-path:polygon(0 0,100% 0,100% 55%,20% 55%,20% 100%,0 100%)}
+[data-card-theme="jump"] .front .scene{border:3px solid #fa502c;box-shadow:0 0 0 2px #ffde4a;margin-bottom:7px}
+[data-card-theme="jump"] .front .mark{border-top:3px dashed #7ce160}
+@media(max-width:420px){.themePick>span{flex-basis:100%}.themePick button{flex:1;padding-inline:5px}.turner .front .crest{font-size:.72rem}}
