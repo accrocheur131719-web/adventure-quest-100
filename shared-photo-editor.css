@@ -11,3 +11,18 @@
 #photoEditor input[type=range]{margin:2px 0;padding:0;min-height:32px;accent-color:#17345c}
 #photoEditor #cropError:empty{display:none}
 #photoEditor .cropNav .primary{min-width:90px}
+
+
+/* Keep the close button outside scrollable card details and other tall notices. */
+#box.scrollDialog[open]{display:flex;flex-direction:column;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:hidden}
+#box.scrollDialog #inside{min-width:0;min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding-block:12px 18px}
+
+/* Photo gestures never control the navigation strip. */
+#memory #photoEditor{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;padding:0}
+#photoEditor #cropTitle{flex:none;margin:0;padding:8px 10px;border-bottom:1px solid #d5bc7c}
+#cropBody{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:8px 10px;scroll-padding-block:10px}
+#photoEditor #cropFrame{touch-action:pan-y}
+#photoEditor #cropFrame.positionable{touch-action:none}
+#photoEditor .cropNav{flex:none;margin:0;padding:6px 8px max(8px,env(safe-area-inset-bottom));border-top:1px solid #d5bc7c;justify-content:space-between;background:#fff9e8;flex-wrap:nowrap}
+#photoEditor .cropNav button{min-width:0;padding-inline:7px}
+#photoEditor .cropNav .primary{flex:0 1 auto}

@@ -59,7 +59,7 @@ function growth(){
 }
 function go(i){if(box.open)box.close();turned.clear();page=i;filter=0;category=-1;render();window.scrollTo(0,0)}
 function player(i){p=i;go(page)}
-function show(html,kind=''){box.classList.toggle('memoryDialog',kind==='memory');box.classList.toggle('profileDialog',kind==='profile');$('inside').innerHTML=html;if(!box.open)box.showModal();box.scrollTop=0;memories(box)}
+function show(html,kind=''){box.classList.toggle('memoryDialog',kind==='memory');box.classList.toggle('profileDialog',kind==='profile'); const scrollable=kind!=='memory'&&kind!=='profile';box.classList.toggle('scrollDialog',scrollable); const inner=$('inside'); if(scrollable){inner.tabIndex=0;inner.setAttribute('role','region');inner.setAttribute('aria-label','カードと詳細')}else{for(const attr of ['tabindex','role','aria-label'])inner.removeAttribute(attr)}inner.innerHTML=html;if(!box.open)box.showModal();inner.scrollTop=box.scrollTop=0;memories(box)}
 async function toggle(id){
  const owner=p,key=owner+'-'+id, base=deckSync.row(key);
  try {await deckSync.save(key,base,{wish:!base.wish}); if(p===owner&&box.open&&box.querySelector('.split'))detail(id)}
@@ -307,9 +307,9 @@ function edit(id,focus){
   <div class="memoryTitleRow"><h3>思い出を残す</h3><button class="primary" type="submit">保存する</button></div>
   <p id="photoStatus" class="photoStatus" role="status" aria-live="polite"></p>
  </div>
+ <section id="photoEditor" aria-label="写真の調整" hidden></section>
  <div id="memoryBody">
   <p class="memorySubtitle">${all[id-1].n} · ${esc(playerName(owner))}</p>
-  <section id="photoEditor" aria-label="写真の調整" hidden></section>
   <div id="memoryFields"><label class="choosePhoto">写真を1枚えらぶ<input type="file" id="file" accept="image/*"></label>
   <img class="photo" id="preview" alt="選んだ思い出の写真" hidden>
   <p><button type="button" id="reframe" hidden>写真を調整</button> <button type="button" id="remove" hidden>写真を外す</button></p>
@@ -320,7 +320,7 @@ function edit(id,focus){
   <div class="actions"><button type="button" onclick="box.close()" class="secondary">カードにもどる</button></div>
  </div></div></form>`,'memory')
  const form=$('memory'),img=$('preview'),file=$('file'),remove=$('remove'),status=$('photoStatus'),
-       reframe=$('reframe'), host=$('photoEditor'), fields=$('memoryFields'), submit=form.querySelector('button[type=submit]')
+       reframe=$('reframe'), host=$('photoEditor'), fields=$('memoryBody'), submit=form.querySelector('button[type=submit]')
  const say=(text,kind='')=>{status.textContent=text;status.dataset.kind=kind}
  let del=false,prepared=null,source=null,generation=0,editing=false,saving=false
  const oldPhoto=()=>base.photo?new Blob([base.photo],{type:'image/jpeg'}):null
