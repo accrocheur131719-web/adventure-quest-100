@@ -5,6 +5,18 @@
 <meta name="theme-color" content="#102953">
 <title>ぼくらの冒険クエスト100</title>
 <link rel="stylesheet" href="game.css?v=photo6">
+<style id="ipad-wide">
+@media (orientation: landscape) and (min-width: 960px) and (min-height: 650px) {
+  main,.bar { max-width: 1440px; padding-inline: max(18px, env(safe-area-inset-left)) max(18px, env(safe-area-inset-right)); }
+  .journey #hero { min-height: 135px; padding-block: 12px; }
+  .journey #hero .pet { width: min(17%, 118px); }
+  #tools { margin-block: 17px 10px; }
+  .grid:has(> .card) { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 17px 12px; }
+}
+@media (orientation: landscape) and (min-width: 1150px) and (min-height: 650px) {
+  .grid:has(> .card) { grid-template-columns: repeat(5, minmax(0,1fr)); }
+}
+</style>
 <header><div class="bar">
 <h1><span id="icon"></span>ぼくらの冒険クエスト<span>100</span></h1>
 <div class="navTools"><div id="players"></div><button id="settings" type="button" onclick="settings()">設定</button></div></div></header>
