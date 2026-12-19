@@ -65,9 +65,29 @@ async function toggle(id){
  try {await deckSync.save(key,base,{wish:!base.wish}); if(p===owner&&box.open&&box.querySelector('.split'))detail(id)}
  catch(e){deckSync.feedback(e)}
 }
+let choosingBuddy=false
+const buddyEligible=(id,state)=>id===0||id===state.dragon||done(id)||state.extras.includes(id)
 async function setBuddy(id){
- try {await deckSync.profile(p,{buddy:id});go(2)}
- catch(e){deckSync.feedback(e)}
+ if(choosingBuddy||!Number.isInteger(id)||id<0||id>120)return;
+ const slot=p, dialog=$('buddyConfirm'), current=growth(), target=id||current.dragon;
+ if(!buddyEligible(id,current))return;
+ choosingBuddy=true;
+ try{
+  dialog.returnValue='cancel';
+  $('buddyConfirmPic').innerHTML=pet(target);
+  $('buddyConfirmText').textContent=playerName(slot)+'の相棒を「'+names[target-1]+'」にする？';
+  const approved=await new Promise((resolve,reject)=>{
+   const onClose=()=>resolve(dialog.returnValue==='yes');
+   dialog.addEventListener('close',onClose,{once:true});
+   try{dialog.showModal()}catch(e){dialog.removeEventListener('close',onClose);reject(e)}
+  });
+  if(!approved||p!==slot)return;
+  if(!buddyEligible(id,growth())||id===0&&growth().dragon!==target){
+   alert('仲間の状況が変わりました。もう一度選んでね。');return;
+  }
+  await deckSync.profile(slot,{buddy:id});go(2)
+ }catch(e){deckSync.feedback(e)}
+ finally{choosingBuddy=false}
 }
 async function clearQuest(id){
  if(done(id))return
@@ -401,6 +421,7 @@ function journal(){
 }
 window.applySharedClassic=(view)=>{
  s=view;
+ if(document.querySelector('main').hidden&&$('buddyConfirm').open)$('buddyConfirm').close('cancel');
  render();
 }
 $('icon').innerHTML=pet(121);

@@ -52,8 +52,25 @@
 </main>
 <nav hidden></nav>
 <dialog id="box" aria-label="冒険の詳細"><button class="close" aria-label="閉じる" onclick="box.close()">×</button><div id="inside"></div></dialog>
+<style>
+#buddyConfirm{width:min(360px,calc(100vw - 26px));max-height:calc(100dvh - 20px);overflow:auto}
+#buddyConfirm::backdrop{background:#061934b0}
+#buddyConfirmForm{padding:16px 14px;text-align:center}
+#buddyConfirmForm h2{font-size:1.16rem;margin:0 0 8px}
+#buddyConfirmText{margin:8px 0;overflow-wrap:anywhere}
+#buddyConfirmPic .pet{display:block;width:72px;max-width:30%;margin:0 auto}
+#buddyConfirmForm .actions{margin:12px 0 0;gap:7px;display:flex;flex-wrap:nowrap}
+#buddyConfirmForm .actions button{min-width:0;min-height:44px;flex:1;font-size:.94rem;padding:5px 8px}
+</style>
+<dialog id="buddyConfirm" aria-labelledby="buddyConfirmTitle" aria-describedby="buddyConfirmText">
+<form method="dialog" id="buddyConfirmForm">
+<h2 id="buddyConfirmTitle">相棒を変更しますか？</h2>
+<div id="buddyConfirmPic" aria-hidden="true"></div><p id="buddyConfirmText"></p>
+<div class="actions"><button class="secondary" value="cancel" autofocus>やめる</button><button class="primary" value="yes">変更する</button></div>
+</form>
+</dialog>
 <script src="shared-photo-editor.js?v=modal2"></script>
-<script src="shared-classic-game.js?v=modal2"></script>
+<script src="shared-classic-game.js?v=buddyconfirm1"></script>
 <script src="shared-classic-theme.js?v=settings1"></script>
 <script src="theme-art-lazy.js?v=redraw1"></script>
 <script type="module" src="shared-classic-sync.js?v=settings1"></script>
