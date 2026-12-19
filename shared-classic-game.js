@@ -111,18 +111,25 @@ async function undo(id){
  catch(e){deckSync.feedback(e)}
 }
 const palette=['#096854','#a83224','#704392','#b64a12','#155da0','#116a85','#9c3272','#445379','#6941ae','#433f98']
+function miniGoalDescription(id){
+ return 'クリアするには？ '+(questMiniGoals[id]||[]).map((goal,i)=>(i+1)+'、'+goal).join('。');
+}
+function miniGoalPanel(id){
+ const steps=questMiniGoals[id]||[];
+ return `<span class="miniQuests"><span class="miniHeading">クリアするには？</span><span class="miniSteps" role="list">${steps.map((goal,i)=>`<span role="listitem" class="miniStep"><span class="miniNo">${i+1}</span><span class="miniText">${esc(goal)}</span></span>`).join('')}</span></span>`;
+}
 function frame(c){
  const id=c.id,ok=done(id)
  const tone=palette[c.k],note=me().notes?.[id]||{}
  const back=ok!==turned.has(id)
- return `<button class="face" aria-label="${esc(c.n)}のカードを裏返す" aria-pressed="${back}" onclick="flip(this,${id})">
+ return `<button class="face" aria-label="${esc(c.n)}のカードを裏返す" aria-description="${back?'':esc(miniGoalDescription(id))}" aria-pressed="${back}" onclick="flip(this,${id})">
  <span class="turner">
  <span aria-hidden="${back}" class="battle front ${ok?'foil':''}" style="--tone:${tone}">
   <span class="crest">No.${num(id)}　${groups[c.k][0]}</span>
   <span class="scene"><img loading="${id<=5?'eager':'lazy'}" decoding="async" src="${art(id)}" alt="">${ok?`<span class="portrait">${pet(id)}</span>`:''}</span>
   <span class="questName">${c.n}</span>
-  <span class="mark">${ok?(both(id)?'★ ふたりでクリア':'★ QUEST CLEAR'):common(id)?'♥ ふたりともやりたい':wish(id)?'♥ やりたい':'◆ ADVENTURE　'+num(id)+' / 100'}</span>
- <span class="hint">↻　思い出の面へ</span></span>
+  ${miniGoalPanel(id)}
+ </span>
  <span aria-hidden="${!back}" class="battle reverse commonBack">
   <span class="backTop"><span class="backHeading">ぼうけんの思い出</span><span class="backDate"><span>日付</span><time${note.date?` datetime="${esc(note.date)}"`:''}>${esc(note.date)||'――'}</time></span></span>
   <span class="snapshot"><span class="snap" data-key="${p}-${id}"></span><span>ここに写真をはろう</span></span>
@@ -139,6 +146,7 @@ function flip(el,id){
  if(back!==done(id))turned.add(id);else turned.delete(id)
  for(const face of document.querySelectorAll('[data-quest="'+id+'"] .face')){
   face.setAttribute('aria-pressed',back)
+  face.setAttribute('aria-description',back?'':miniGoalDescription(id))
   face.querySelector('.front').setAttribute('aria-hidden',back)
   face.querySelector('.reverse').setAttribute('aria-hidden',!back)
  }
