@@ -224,11 +224,10 @@ function settings(){
  <label>呼び名（任意）<input name="nickname${i}" maxlength="16" value="${esc(x.profile.nickname)}" autocomplete="off"></label>
  <label>年齢（任意）<input name="age${i}" type="number" inputmode="numeric" min="0" max="120" step="1" value="${esc(x.profile.age)}"></label>
  <label>続柄<input name="relation${i}" value="${esc(x.profile.relation)}" maxlength="16"></label></fieldset>`).join('');
- const mod=deckSync.owner();
- show(`<form id="profileForm" class="panel"><h3>ふたりのプロフィール</h3><p>${mod?'ここで保存したプロフィールは共有デッキに反映されます。':'プロフィールの編集は、共有版の初期設定で本人確認済みのブラウザからできます。'}</p><fieldset ${mod?'':'disabled'}>${fields}</fieldset><p role="status" id="profileStatus"></p><div class="actions">${mod?'<button class="primary" type="submit">保存する</button>':''}<button type="button" class="secondary" onclick="box.close()">戻る</button></div></form>`);
+ show(`<form id="profileForm" class="panel"><h3>ふたりのプロフィール</h3><p>この共有リンクを開く人に、ここでの変更が反映されます。</p>${fields}<p role="status" id="profileStatus"></p><div class="actions"><button class="primary" type="submit">保存する</button><button type="button" class="secondary" onclick="box.close()">戻る</button></div></form>`);
  const form=$('profileForm'),base=s.map(x=>x.profile);
  form.onsubmit=async e=>{
-   e.preventDefault();if(!mod||!form.reportValidity())return;
+   e.preventDefault();if(!form.reportValidity())return;
    const fields=[...form.elements];fields.forEach(el=>el.disabled=true);
    try{
     const changes=base.map((row,i)=>{
