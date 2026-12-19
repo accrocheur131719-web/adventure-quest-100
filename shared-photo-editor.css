@@ -1,0 +1,13 @@
+#photoEditor{color:var(--ink);background:#fff9ed;border:1px solid #c1aa7e;border-radius:12px;padding:9px;margin:0;min-width:0}
+#photoEditor h4{font-size:clamp(.95rem,4.4vw,1.15rem);margin:0 0 4px}
+#photoEditor p{font-size:.9rem;line-height:1.4;margin:0 0 8px}
+#photoEditor #cropFrame{display:block; width:min(100%,320px,82dvh);height:auto;aspect-ratio:4/3;margin:0 auto;background:white;border:1px dashed #749a91;border-radius:6px}
+#cropFrame.positionable{touch-action:none;cursor:grab}
+#photoEditor .cropControls{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:7px 0}
+#photoEditor .cropControls button,#reframe{min-height:44px;font-size:.9rem;padding:4px 8px;line-height:1.2}
+#photoEditor [aria-pressed=true]{background:var(--ink);color:white}
+#photoEditor .cropPosition button{min-width:38px}
+#photoEditor #zoomLabel{margin:6px 0;font-size:.92rem}
+#photoEditor input[type=range]{margin:2px 0;padding:0;min-height:32px;accent-color:#17345c}
+#photoEditor #cropError:empty{display:none}
+#photoEditor .cropNav .primary{min-width:90px}

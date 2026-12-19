@@ -309,51 +309,77 @@ function edit(id,focus){
  </div>
  <div id="memoryBody">
   <p class="memorySubtitle">${all[id-1].n} · ${esc(playerName(owner))}</p>
-  <label class="choosePhoto">写真を1枚えらぶ<input type="file" id="file" accept="image/*"></label>
+  <section id="photoEditor" aria-label="写真の調整" hidden></section>
+  <div id="memoryFields"><label class="choosePhoto">写真を1枚えらぶ<input type="file" id="file" accept="image/*"></label>
   <img class="photo" id="preview" alt="選んだ思い出の写真" hidden>
-  <p><button type="button" id="remove" hidden>写真を外す</button></p>
+  <p><button type="button" id="reframe" hidden>写真を調整</button> <button type="button" id="remove" hidden>写真を外す</button></p>
   <label>体験した日<input type="date" id="day" max="${today()}" value="${esc(note.date||'')}"></label>
   <label>ばしょ<input id="place" maxlength="40" value="${esc(note.place)}"></label>
   <label>どんな気もちだった？<textarea maxlength="350" id="memo" rows="3" placeholder="なにがいちばん楽しかった？">${esc(note.memo)}</textarea></label>
   <p><small>保存すると共有した相手にも反映されます。</small></p>
   <div class="actions"><button type="button" onclick="box.close()" class="secondary">カードにもどる</button></div>
- </div></form>`,'memory')
- const form=$('memory'),img=$('preview'),file=$('file'),remove=$('remove'),status=$('photoStatus')
+ </div></div></form>`,'memory')
+ const form=$('memory'),img=$('preview'),file=$('file'),remove=$('remove'),status=$('photoStatus'),
+       reframe=$('reframe'), host=$('photoEditor'), fields=$('memoryFields'), submit=form.querySelector('button[type=submit]')
  const say=(text,kind='')=>{status.textContent=text;status.dataset.kind=kind}
- let del=false,prepared=null,generation=0
- if(focus==='photo')say('「ファイルを選択」を押して写真を選んでね。')
- photo(key).then(blob=>{if(blob&&!generation&&!del&&!file.files.length){display(img,blob).catch(()=>{});remove.hidden=false}}).catch(()=>{})
- file.onchange=()=>{
-  const fileData=file.files[0]
-  if(!fileData)return
-  const token=++generation
-  del=false;remove.hidden=false;say('写真を読み込み中…')
-  const ready=thumbnail(fileData)
-  prepared=ready
-  ready.then(async blob=>{
-   const url=await photoURL(blob)
-   if(token===generation&&img.isConnected){img.src=url;img.hidden=false;say('写真を選択しました。「保存する」を押してね。')}
-  }).catch(err=>{if(token===generation)say(photoProblem(err),'error')})
+ let del=false,prepared=null,source=null,generation=0,editing=false,saving=false
+ const oldPhoto=()=>base.photo?new Blob([base.photo],{type:'image/jpeg'}):null
+ let previewToken=0
+ const preview=blob=>{
+  const v=++previewToken
+  if(blob)photoURL(blob).then(url=>{if(v===previewToken&&img.isConnected){img.src=url;img.hidden=false}}).catch(()=>{})
+  else{img.hidden=true;img.removeAttribute('src')}
+  reframe.hidden=remove.hidden=!blob
  }
- remove.onclick=()=>{++generation;del=true;prepared=null;file.value='';img.removeAttribute('src');img.hidden=true;remove.hidden=true;say('「保存する」を押すと写真が外れます。')}
+ const leave=()=>{
+  editing=false;host.hidden=true;host.replaceChildren();fields.hidden=false;submit.disabled=false;
+  $('memoryBody').scrollTop=0;
+ }
+ const adjust=async (blob,convert)=>{
+  if(!blob||editing||saving)return
+  const token=++generation
+  const isCurrent=()=>form.isConnected&&box.open&&generation===token
+  editing=true;submit.disabled=true;fields.hidden=true;host.hidden=false;
+  host.textContent='写真を読み込み中…';$('memoryBody').scrollTop=0;say('')
+  try{
+   const normalized=convert?await thumbnail(blob):blob
+   if(!isCurrent())return
+   await openSharedPhotoEditor({host,source:normalized,isCurrent,cancel:()=>{
+    if(!isCurrent())return;
+    ++generation;leave();say(prepared?'前に調整した写真を残しています。':'写真を変更していません。')
+   },apply:(result,original)=>{
+    if(!isCurrent())return;
+    ++generation;prepared=result;source=original;del=false;leave();preview(result)
+    say('写真を調整しました。「保存する」を押してね。')
+   }});
+  }catch(err){if(isCurrent()){leave();say(photoProblem(err),'error')}}
+ }
+ if(focus==='photo')say('写真を選ぶと、回転や切り抜きができます。')
+ preview(oldPhoto())
+ file.onchange=()=>{
+  const selected=file.files?.[0];file.value='';
+  if(selected)adjust(selected,true)
+ }
+ reframe.onclick=()=>adjust(source||oldPhoto(),false)
+ remove.onclick=()=>{++generation;del=true;prepared=null;source=null;file.value='';preview(null);say('「保存する」を押すと写真が外れます。')}
  form.onsubmit=async e=>{
   e.preventDefault()
-   const values={date:$('day').value,place:$('place').value,memo:$('memo').value}, selected=file.files[0];
+   if(editing||saving)return;saving=true;
+   const values={date:$('day').value,place:$('place').value,memo:$('memo').value}, selected=prepared;
    const controls=[...form.elements];controls.forEach(el=>el.disabled=true);
    const removing=del;
    say(selected?'写真を保存中…':'保存中…');
    try{
     const changes=Object.fromEntries(Object.entries(values).filter(([k,v])=>v!==base[k]));
-    if(selected)changes.photo=await deckSync.prepare(await (prepared||thumbnail(selected)));
+    if(selected)changes.photo=await deckSync.prepare(selected);
     else if(removing)changes.photo=null;
     base=await deckSync.save(key,base,changes);
-    ++generation;file.value='';del=false;prepared=null;
-    if(base.photo){await display(img,new Blob([base.photo],{type:'image/jpeg'}));remove.hidden=false}
-    else{img.hidden=true;remove.hidden=true}
+    ++generation;file.value='';del=false;prepared=null;source=null;
+    preview(oldPhoto());
     $('day').value=base.date;$('place').value=base.place;$('memo').value=base.memo;
     say(selected?'写真を保存しました。':removing?'写真を外しました。':'共有デッキに保存しました。','ok');
    }catch(err){say(['LARGE','READ'].includes(err?.message)?photoProblem(err):deckSync.message(err),'error')}
-   finally{controls.forEach(el=>el.disabled=false)}
+   finally{saving=false;controls.forEach(el=>el.disabled=false)}
 
  }
  if(focus==='memo')$('memo').focus()
