@@ -99,3 +99,5 @@
 [data-card-theme="buddy"] .front .scene:has(>img[src="art/098.webp"]){--quest-sheet:url("sheets/school/A-097.webp");--quest-offset:50% 0%}
 [data-card-theme="buddy"] .front .scene:has(>img[src="art/099.webp"]){--quest-sheet:url("sheets/school/A-097.webp");--quest-offset:100% 0%}
 [data-card-theme="buddy"] .front .scene:has(>img[src="art/100.webp"]){--quest-sheet:url("sheets/school/A-097.webp");--quest-offset:0% 100%}
+[data-card-theme="buddy"] .front .scene:has(>img[src="art/011.webp"])[data-theme-art-ready]::before{background-image:url("sheets/school/card-011-v2.webp");background-size:100% 100%;background-position:center}
+[data-card-theme="buddy"] .front .scene:has(>img[src="art/016.webp"])[data-theme-art-ready]::before{background-image:url("sheets/school/card-016-v2.webp");background-size:100% 100%;background-position:center}
