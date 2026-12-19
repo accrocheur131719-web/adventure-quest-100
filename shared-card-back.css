@@ -29,3 +29,9 @@
 .commonBack .backPlace>span:last-child {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .commonBack .feeling {margin:0 1px;padding:2px 0;color:#315470;flex:none;text-align:left;line-height:1.25}
 .commonBack .words {height:3.2em;flex:none;margin:0 1px;text-align:left;overflow:hidden;color:#172a43;white-space:pre-wrap}
+
+/* In the detail dialog the old mobile margin:auto shrank the reverse to its content. */
+#box .showcard .turner > .battle {
+  align-self:stretch;
+  margin-block:0;
+}

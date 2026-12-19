@@ -20,9 +20,15 @@
 
 <link rel="stylesheet" href="themes.css?v=redraw1">
 <link rel="stylesheet" href="theme-art.css?v=redraw1">
-<link rel="stylesheet" href="shared-card-back.css?v=commonback1">
+<link rel="stylesheet" href="shared-card-back.css?v=detailshape1">
 <style>[hidden]{display:none!important}#sharedLoad{text-align:center;padding:2rem;color:#102953}</style>
 <link rel="stylesheet" href="shared-photo-editor.css?v=modal2">
+<style id="clear-date-style">
+#memory .memoryDateRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;margin:10px 0}
+#memory .memoryDateRow label{margin:0;min-width:0}
+#memory .memoryDateRow button{min-height:44px;padding:5px 9px;font-size:.87rem;white-space:nowrap}
+#memory .memoryDateRow button:disabled{opacity:.45;cursor:default}
+</style>
 <style id="profile-scroll">
 #box.profileDialog[open]{width:min(620px,calc(100vw - 22px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:hidden}
 #profileForm{display:flex;flex-direction:column;max-height:min(690px,calc(100vh - 30px));max-height:min(690px,calc(100dvh - 30px));min-width:0;margin:0}
@@ -71,7 +77,7 @@
 </form>
 </dialog>
 <script src="shared-photo-editor.js?v=modal2"></script>
-<script src="shared-classic-game.js?v=commonback1"></script>
+<script src="shared-classic-game.js?v=dateclear1"></script>
 <script src="shared-classic-theme.js?v=settings1"></script>
 <script src="theme-art-lazy.js?v=redraw1"></script>
 <script type="module" src="shared-classic-sync.js?v=settings1"></script>

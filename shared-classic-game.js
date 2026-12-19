@@ -331,16 +331,20 @@ function edit(id,focus){
   <div id="memoryFields"><label class="choosePhoto">写真を1枚えらぶ<input type="file" id="file" accept="image/*"></label>
   <img class="photo" id="preview" alt="選んだ思い出の写真" hidden>
   <p><button type="button" id="reframe" hidden>写真を調整</button> <button type="button" id="remove" hidden>写真を外す</button></p>
-  <label>体験した日<input type="date" id="day" max="${today()}" value="${esc(note.date||'')}"></label>
+  <div class="memoryDateRow"><label>体験した日<input type="date" id="day" max="${today()}" value="${esc(note.date||'')}"></label><button type="button" id="clearDay" class="secondary">日付を消す</button></div>
   <label>ばしょ<input id="place" maxlength="40" value="${esc(note.place)}"></label>
   <label>どんな気もちだった？<textarea maxlength="350" id="memo" rows="3" placeholder="なにがいちばん楽しかった？">${esc(note.memo)}</textarea></label>
   <p><small>保存すると共有した相手にも反映されます。</small></p>
   <div class="actions"><button type="button" onclick="box.close()" class="secondary">カードにもどる</button></div>
  </div></div></form>`,'memory')
  const form=$('memory'),img=$('preview'),file=$('file'),remove=$('remove'),status=$('photoStatus'),
-       reframe=$('reframe'), host=$('photoEditor'), fields=$('memoryBody'), submit=form.querySelector('button[type=submit]')
+       reframe=$('reframe'), host=$('photoEditor'), fields=$('memoryBody'), submit=form.querySelector('button[type=submit]'), day=$('day'), clearDay=$('clearDay')
  const say=(text,kind='')=>{status.textContent=text;status.dataset.kind=kind}
  let del=false,prepared=null,source=null,generation=0,editing=false,saving=false
+ const updateClearDay=()=>{clearDay.disabled=saving||!day.value}
+ day.addEventListener('input',updateClearDay);day.addEventListener('change',updateClearDay)
+ clearDay.onclick=()=>{day.value='';updateClearDay();say('日付を空欄にしました。「保存する」を押してね。')}
+ updateClearDay()
  const oldPhoto=()=>base.photo?new Blob([base.photo],{type:'image/jpeg'}):null
  let previewToken=0
  const preview=blob=>{
@@ -397,7 +401,7 @@ function edit(id,focus){
     $('day').value=base.date;$('place').value=base.place;$('memo').value=base.memo;
     say(selected?'写真を保存しました。':removing?'写真を外しました。':'共有デッキに保存しました。','ok');
    }catch(err){say(['LARGE','READ'].includes(err?.message)?photoProblem(err):deckSync.message(err),'error')}
-   finally{saving=false;controls.forEach(el=>el.disabled=false)}
+   finally{saving=false;controls.forEach(el=>el.disabled=false);updateClearDay()}
 
  }
  if(focus==='memo')$('memo').focus()
