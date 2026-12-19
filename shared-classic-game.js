@@ -59,7 +59,14 @@ function growth(){
 }
 function go(i){if(box.open)box.close();turned.clear();page=i;filter=0;category=-1;render();window.scrollTo(0,0)}
 function player(i){p=i;go(page)}
-function show(html,kind=''){box.classList.toggle('memoryDialog',kind==='memory');box.classList.toggle('profileDialog',kind==='profile'); const scrollable=kind!=='memory'&&kind!=='profile';box.classList.toggle('scrollDialog',scrollable); const inner=$('inside'); if(scrollable){inner.tabIndex=0;inner.setAttribute('role','region');inner.setAttribute('aria-label','カードと詳細')}else{for(const attr of ['tabindex','role','aria-label'])inner.removeAttribute(attr)}inner.innerHTML=html;if(!box.open)box.showModal();inner.scrollTop=box.scrollTop=0;memories(box)}
+function show(html,kind=''){box.classList.toggle('memoryDialog',kind==='memory');box.classList.toggle('profileDialog',kind==='profile'); const scrollable=kind!=='memory'&&kind!=='profile';box.classList.toggle('scrollDialog',scrollable); const inner=$('inside'); if(scrollable){inner.tabIndex=0;inner.setAttribute('role','region');inner.setAttribute('aria-label','カードと詳細')}else{for(const attr of ['tabindex','role','aria-label'])inner.removeAttribute(attr)}inner.innerHTML=html;
+ const print=$('openQuestPrint');
+ if(print)print.addEventListener('click',()=>window.openQuestPrint({
+  dialog:box,show,back:()=>$('settings').click(),selected:p,
+  children:[0,1].map(i=>({label:playerName(i),theme:s[i].profile?.theme})),
+  snapshot:i=>all.map(({id,n})=>({id,title:n,...deckSync.row(i+'-'+id)}))
+ }));
+ if(!box.open)box.showModal();inner.scrollTop=box.scrollTop=0;memories(box)}
 async function toggle(id){
  const owner=p,key=owner+'-'+id, base=deckSync.row(key);
  try {await deckSync.save(key,base,{wish:!base.wish}); if(p===owner&&box.open&&box.querySelector('.split'))detail(id)}
@@ -252,7 +259,7 @@ function settings(){
  <label>続柄<input name="relation${i}" value="${esc(x.profile.relation)}" maxlength="16"></label></fieldset>`).join('');
  show(`<form id="profileForm">
  <div class="profileTop"><div class="profileTitle"><h3>ふたりのプロフィール</h3><button class="primary" type="submit">保存する</button></div><p role="status" id="profileStatus"></p></div>
- <div id="profileBody" role="region" aria-label="プロフィールの入力欄" tabindex="0"><p>この共有リンクを開く人に、ここでの変更が反映されます。</p><a class="printEntry" href="print.html" target="_blank" rel="noopener noreferrer">カードを印刷 <span aria-hidden="true">↗</span></a>${fields}<div class="actions"><button type="button" class="secondary" onclick="box.close()">戻る</button></div></div>
+ <div id="profileBody" role="region" aria-label="プロフィールの入力欄" tabindex="0"><p>この共有リンクを開く人に、ここでの変更が反映されます。</p><button type="button" class="printEntry" id="openQuestPrint">カードを印刷</button>${fields}<div class="actions"><button type="button" class="secondary" onclick="box.close()">戻る</button></div></div>
  </form>`,'profile');
  $('profileBody').scrollTop=0;
  const form=$('profileForm'),base=s.map(x=>x.profile);
