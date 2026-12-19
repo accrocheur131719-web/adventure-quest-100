@@ -1,0 +1,64 @@
+/* Standard trading-card ratio, on-screen only; the physical PDF uses A4. */
+.card > .face, #box .showcard .face {
+  container-type:inline-size;
+  min-width:0;
+}
+.face .turner {
+  width:100%; aspect-ratio:63/88;
+  display:grid;grid-template-rows:minmax(0,1fr);
+  min-width:0;min-height:0;
+}
+.face .turner > .battle {
+  box-sizing:border-box;
+  width:100%;height:100%;min-width:0;min-height:0;
+  padding:clamp(3px,2.8cqw,9px);
+  overflow:hidden;
+}
+[data-card-theme] .face .turner > .front .crest {
+  flex:none;min-height:0;margin:0;
+  padding:2px 3px;line-height:1.2;
+  font-size:clamp(8px,5.4cqw,14px);
+}
+.face .turner .front .crest::before {width:.75em;height:.8em}
+[data-card-theme] .face .turner .front .questName {
+  flex:none;min-height:0;
+  margin:3px 1px;
+  padding:3px 4px;line-height:1.14;
+  font-size:clamp(10px,7.25cqw,21px);
+  overflow-wrap:anywhere;
+}
+[data-card-theme] .face .turner .front .scene {
+  flex:1 1 0%;
+  min-height:0;margin:2px 2px 3px;
+  overflow:hidden;
+}
+[data-card-theme] .face .turner .front .scene > img {
+  height:100%;width:100%;aspect-ratio:auto;object-fit:cover;object-position:center;
+}
+[data-card-theme] .face .turner .front .scene[data-theme-art-ready]::before {
+  inset:auto;left:0;top:50%;width:100%;height:auto;
+  aspect-ratio:1;transform:translateY(-50%);
+}
+.face .turner .front .miniQuests, #box .showcard .face .miniQuests {
+  flex:none;margin:2px 1px 1px;
+  padding:3px 4px;
+}
+.face .turner .front .miniSteps {gap:1px}
+.face .turner .front .miniHeading,
+.face .turner .front .miniStep,
+#box .showcard .face .miniHeading,
+#box .showcard .face .miniStep {
+  font-size:clamp(8.5px,5.2cqw,16px);
+  line-height:1.21;
+}
+.face .turner .front .miniHeading {margin-bottom:1px}
+.face .turner .commonBack{font-size:clamp(9px,5.45cqw,16px)}
+.face .turner .commonBack .backHeading{font-size:clamp(9px,5.65cqw,17px)}
+.face .turner .commonBack .snapshot{flex:1 1 0;min-height:0}
+#profileBody .printEntry {
+  display:flex;align-items:center;justify-content:space-between;
+  min-height:44px;margin:8px 0 12px;padding:6px 12px;
+  border:1px solid #9f7b32;border-radius:9px;background:#fff0b8;
+  color:#122b46;font-weight:850;text-decoration:none;
+}
+#profileBody .printEntry:focus-visible{outline:3px solid #164b83;outline-offset:2px}

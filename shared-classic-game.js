@@ -252,7 +252,7 @@ function settings(){
  <label>続柄<input name="relation${i}" value="${esc(x.profile.relation)}" maxlength="16"></label></fieldset>`).join('');
  show(`<form id="profileForm">
  <div class="profileTop"><div class="profileTitle"><h3>ふたりのプロフィール</h3><button class="primary" type="submit">保存する</button></div><p role="status" id="profileStatus"></p></div>
- <div id="profileBody" role="region" aria-label="プロフィールの入力欄" tabindex="0"><p>この共有リンクを開く人に、ここでの変更が反映されます。</p>${fields}<div class="actions"><button type="button" class="secondary" onclick="box.close()">戻る</button></div></div>
+ <div id="profileBody" role="region" aria-label="プロフィールの入力欄" tabindex="0"><p>この共有リンクを開く人に、ここでの変更が反映されます。</p><a class="printEntry" href="print.html" target="_blank" rel="noopener noreferrer">カードを印刷 <span aria-hidden="true">↗</span></a>${fields}<div class="actions"><button type="button" class="secondary" onclick="box.close()">戻る</button></div></div>
  </form>`,'profile');
  $('profileBody').scrollTop=0;
  const form=$('profileForm'),base=s.map(x=>x.profile);
