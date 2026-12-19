@@ -59,7 +59,7 @@ function growth(){
 }
 function go(i){if(box.open)box.close();turned.clear();page=i;filter=0;category=-1;render();window.scrollTo(0,0)}
 function player(i){p=i;go(page)}
-function show(html,kind=''){box.classList.toggle('memoryDialog',kind==='memory');$('inside').innerHTML=html;if(!box.open)box.showModal();box.scrollTop=0;memories(box)}
+function show(html,kind=''){box.classList.toggle('memoryDialog',kind==='memory');box.classList.toggle('profileDialog',kind==='profile');$('inside').innerHTML=html;if(!box.open)box.showModal();box.scrollTop=0;memories(box)}
 async function toggle(id){
  const owner=p,key=owner+'-'+id, base=deckSync.row(key);
  try {await deckSync.save(key,base,{wish:!base.wish}); if(p===owner&&box.open&&box.querySelector('.split'))detail(id)}
@@ -224,7 +224,11 @@ function settings(){
  <label>呼び名（任意）<input name="nickname${i}" maxlength="16" value="${esc(x.profile.nickname)}" autocomplete="off"></label>
  <label>年齢（任意）<input name="age${i}" type="number" inputmode="numeric" min="0" max="120" step="1" value="${esc(x.profile.age)}"></label>
  <label>続柄<input name="relation${i}" value="${esc(x.profile.relation)}" maxlength="16"></label></fieldset>`).join('');
- show(`<form id="profileForm" class="panel"><h3>ふたりのプロフィール</h3><p>この共有リンクを開く人に、ここでの変更が反映されます。</p>${fields}<p role="status" id="profileStatus"></p><div class="actions"><button class="primary" type="submit">保存する</button><button type="button" class="secondary" onclick="box.close()">戻る</button></div></form>`);
+ show(`<form id="profileForm">
+ <div class="profileTop"><div class="profileTitle"><h3>ふたりのプロフィール</h3><button class="primary" type="submit">保存する</button></div><p role="status" id="profileStatus"></p></div>
+ <div id="profileBody" role="region" aria-label="プロフィールの入力欄" tabindex="0"><p>この共有リンクを開く人に、ここでの変更が反映されます。</p>${fields}<div class="actions"><button type="button" class="secondary" onclick="box.close()">戻る</button></div></div>
+ </form>`,'profile');
+ $('profileBody').scrollTop=0;
  const form=$('profileForm'),base=s.map(x=>x.profile);
  form.onsubmit=async e=>{
    e.preventDefault();if(!form.reportValidity())return;

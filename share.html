@@ -21,6 +21,19 @@
 <link rel="stylesheet" href="themes.css?v=redraw1">
 <link rel="stylesheet" href="theme-art.css?v=redraw1">
 <style>[hidden]{display:none!important}#sharedLoad{text-align:center;padding:2rem;color:#102953}</style>
+<style id="profile-scroll">
+#box.profileDialog[open]{width:min(620px,calc(100vw - 22px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:hidden}
+#profileForm{display:flex;flex-direction:column;max-height:min(690px,calc(100vh - 30px));max-height:min(690px,calc(100dvh - 30px));min-width:0;margin:0}
+#profileForm .profileTop{flex:0 0 auto;padding:8px 60px 8px 12px;background:#fff9e8;border-bottom:1px solid #d5bc7c}
+#profileForm .profileTitle{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#profileForm .profileTitle h3{margin:0;font-size:clamp(.95rem,4vw,1.2rem);line-height:1.2;overflow-wrap:anywhere}
+#profileForm .profileTitle button{min-height:44px;white-space:nowrap;flex:none}
+#profileStatus{margin:6px 0 0;line-height:1.35;color:#9a241b;overflow-wrap:anywhere}
+#profileStatus:empty{display:none}
+#profileBody{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:10px 14px max(22px,env(safe-area-inset-bottom));scroll-padding-block:10px 22px}
+#profileBody>p{margin:2px 0 8px}
+#profileBody fieldset,#profileBody input{min-width:0;width:100%;box-sizing:border-box}
+</style>
 <p id="sharedLoad" role="status">共有の記録を読み込んでいます…</p>
 <header hidden><div class="bar">
 <h1><span id="icon"></span>ぼくらの冒険クエスト<span>100</span></h1>
@@ -38,7 +51,7 @@
 </main>
 <nav hidden></nav>
 <dialog id="box" aria-label="冒険の詳細"><button class="close" aria-label="閉じる" onclick="box.close()">×</button><div id="inside"></div></dialog>
-<script src="shared-classic-game.js?v=settings1"></script>
+<script src="shared-classic-game.js?v=profilescroll1"></script>
 <script src="shared-classic-theme.js?v=settings1"></script>
 <script src="theme-art-lazy.js?v=redraw1"></script>
 <script type="module" src="shared-classic-sync.js?v=settings1"></script>
