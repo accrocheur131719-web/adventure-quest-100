@@ -115,7 +115,7 @@ function frame(c){
  const id=c.id,ok=done(id)
  const tone=palette[c.k],note=me().notes?.[id]||{}
  const back=ok!==turned.has(id)
- return `<button class="face" aria-pressed="${back}" onclick="flip(this,${id})">
+ return `<button class="face" aria-label="${esc(c.n)}のカードを裏返す" aria-pressed="${back}" onclick="flip(this,${id})">
  <span class="turner">
  <span aria-hidden="${back}" class="battle front ${ok?'foil':''}" style="--tone:${tone}">
   <span class="crest">No.${num(id)}　${groups[c.k][0]}</span>
@@ -123,13 +123,11 @@ function frame(c){
   <span class="questName">${c.n}</span>
   <span class="mark">${ok?(both(id)?'★ ふたりでクリア':'★ QUEST CLEAR'):common(id)?'♥ ふたりともやりたい':wish(id)?'♥ やりたい':'◆ ADVENTURE　'+num(id)+' / 100'}</span>
  <span class="hint">↻　思い出の面へ</span></span>
- <span aria-hidden="${!back}" class="battle reverse ${ok?'foil':''}" style="--tone:${tone}">
-  <span class="memoryTop"><img loading="lazy" src="${art(id)}" alt=""><span>No.${num(id)}<br>${c.n}</span></span>
- <span class="snapshot"><span class="snap" data-key="${p}-${id}"></span><span>ここに写真をはろう</span></span>
- <span class="entry">${esc(note.date)||'　　年　　 月　　 日'}</span>
- <span class="entry">ばしょ　${esc(note.place)}</span>
- <span class="feeling">どんな気もちだった？</span><span class="words">${esc(note.memo)}</span>
- <span class="hint">↻　表にもどる</span></span>
+ <span aria-hidden="${!back}" class="battle reverse commonBack">
+  <span class="backTop"><span class="backHeading">ぼうけんの思い出</span><span class="backDate"><span>日付</span><time${note.date?` datetime="${esc(note.date)}"`:''}>${esc(note.date)||'――'}</time></span></span>
+  <span class="snapshot"><span class="snap" data-key="${p}-${id}"></span><span>ここに写真をはろう</span></span>
+  <span class="entry backPlace"><span>場所</span><span>${esc(note.place)}</span></span>
+  <span class="feeling">どんな気持ちだった？</span><span class="words">${esc(note.memo)}</span>
  </span></button>
  <div class="backActions" role="group" aria-label="${c.n}の思い出">
  <button type="button" onclick="edit(${id},'photo')">写真をえらぶ</button>
